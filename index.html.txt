@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propuesta de Automatización - Compensación Variable</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #4a5568;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .current-state, .proposed-state {
+            margin: 30px 0;
+            padding: 25px;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .current-state:hover, .proposed-state:hover {
+            transform: translateY(-5px);
+        }
+
+        .current-state {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-left: 8px solid #e53e3e;
+        }
+
+        .proposed-state {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-left: 8px solid #38a169;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 32px;
+            height: 32px;
+            padding: 6px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .process-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .step::after {
+            content: '→';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .step h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .step p {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .time-indicator {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .benefits {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .benefits h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .benefit-item {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .benefit-item:hover {
+            transform: scale(1.05);
+        }
+
+        .benefit-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .benefit-item h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .implementation {
+            background: linear-gradient(135deg, #c3cfe2 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .phase {
+            background: rgba(255, 255, 255, 0.9);
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #667eea;
+        }
+
+        .phase h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .roi-section {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .roi-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .process-flow {
+                flex-direction: column;
+            }
+            
+            .step::after {
+                content: '↓';
+                right: 50%;
+                top: 100%;
+                transform: translateX(50%);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 Propuesta de Automatización</h1>
+            <p> Compensación Variable </p>
+            <div class="time-indicator">Proceso Trimestral</div>
+        </div>
+
+        <div class="current-state">
+            <h2 class="section-title">
+                <span class="icon">⚠️</span>
+                Proceso Actual
+            </h2>
+            <div class="process-flow">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Recopilación </h3>
+                    <p>Segmentos envían archivos Excel por correo sin formato estándar</p>
+                    
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Consolidación </h3>
+                    <p>Procesamiento en Excel formulado para cálculos de puntajes para posterior actualización de tablero en power BI</p>
+                    
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Aprobaciones por Email</h3>
+                    <p>Múltiples rondas de emails para aprobaciones y envío a nómina</p>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="proposed-state">
+            <h2 class="section-title">
+                <span class="icon">🚀</span>
+                Proceso Propuesto (más Automatizado)
+            </h2>
+            <div class="process-flow">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Carga Estandarizada</h3>
+                    <p>Plantillas con códigos alfanuméricos + SharePoint para carga automática</p>
+                    <div class="time-indicator" style="background: linear-gradient(135deg, #38a169 0%, #68d391 100%);">Automático</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Consolidación Automática</h3>
+                    <p>Power Query + Power Automate procesan y consolidan automáticamente</p>
+                    <div class="time-indicator" style="background: linear-gradient(135deg, #38a169 0%, #68d391 100%);">Minutos</div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Flujo Digital</h3> ¿?
+                    <p>Aprobaciones automatizadas + actualización automática de Power BI</p>
+                    <div class="time-indicator" style="background: linear-gradient(135deg, #38a169 0%, #68d391 100%);">Horas</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="benefits">
+            <h3>🎯 Beneficios Esperados</h3>
+            <div class="benefit-grid">
+                <div class="benefit-item">
+                    <div class="benefit-icon">⏱️</div>
+                    <h4>Mejora en los tiempos</h4>
+                    <p>Más efectividad en la entrega de información consolidada</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">🎯</div>
+                    <h4>Menor Riesgo de Errores</h4>
+                    <p>Eliminación de errores manuales en consolidación</p>
+                </div>
+                
+                
+                <div class="benefit-item">
+                    <div class="benefit-icon">🔍</div>
+                    <h4>Trazabilidad Completa</h4>
+                    <p>Registro automático de todo el proceso</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="implementation">
+            <h3 style="text-align: center; margin-bottom: 25px; color: #2d3748;">📅 Plan de Implementación</h3>
+            
+            <div class="phase">
+                <h4>Fase 1 - Estandarización </h4>
+                <p>• Implementación de códigos alfanuméricos<br>
+                • Creación de plantillas estándar<br>
+                • Configuración de SharePoint</p>
+            </div>
+            
+            <div class="phase">
+                <h4>Fase 2 - Automatización Básica </h4>
+                <p>• Capacitación en Power Query<br>
+                • Automatización de consolidación<br>
+                • Pruebas con datos históricos</p>
+            </div>
+            
+            <div class="phase">
+                <h4>Fase 3 - Automatización Completa </h4>
+                <p>• Implementación de Power Automate<br>
+                • Flujos de aprobación digitales<br>
+                • Monitoreo y optimización</p>
+            </div>
+        </div>
